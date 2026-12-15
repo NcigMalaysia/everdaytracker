@@ -11,115 +11,199 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+
+        :root {
+            --ink: #20293d;
+            --muted: #576177;
+            --line: #dfe4ec;
+            --paper: #f4f6fa;
+            --lime: #e9ffaf;
+            --lavender: #e9edff;
+            --indigo: #3e4eaa;
         }
-        /* Custom scrollbar style */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--paper); color: var(--ink); }
+        button, summary { cursor: pointer; }
+        :where(button, summary, input, select, textarea):focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; }
+        [inert] { pointer-events: none; }
+
+        .shell { width: min(100% - 2rem, 74rem); margin-inline: auto; }
+        .masthead { background: var(--lime); border-bottom: 1px solid #d6ed99; }
+        .masthead-row { min-height: 4.625rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: .75rem; }
+        .wordmark { font-size: 1.75rem; font-weight: 800; letter-spacing: -.095em; line-height: 1; padding-right: 1rem; border-right: 1px solid #bace80; white-space: nowrap; }
+        .brand-lockup, .header-actions { display: flex; align-items: center; gap: .75rem; }
+        .sync-status { display: inline-flex; gap: .45rem; align-items: center; color: #425137; font-size: .75rem; font-weight: 700; }
+        .header-actions button, .header-actions summary, .primary-action { min-height: 2.625rem; }
+        .primary-action, .secondary-action, .icon-action { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: .7rem; padding: .55rem .9rem; font-size: .8rem; font-weight: 800; }
+        .primary-action { background: var(--ink); color: #fff; }
+        .primary-action:hover { background: #374565; }
+        .primary-action:disabled { cursor: wait; opacity: .7; }
+        .secondary-action, .icon-action { border: 1px solid #becd9e; background: #f5ffd9; color: var(--ink); }
+        .secondary-action:hover, .icon-action:hover { background: #fff; }
+        .icon-action { padding-inline: .65rem; }
+        .action-menu { position: relative; }
+        .action-menu summary { list-style: none; }
+        .action-menu summary::-webkit-details-marker { display: none; }
+        .action-menu-panel { position: absolute; z-index: 25; right: 0; top: calc(100% + .4rem); width: max-content; padding: .3rem; border: 1px solid var(--line); border-radius: .8rem; background: #fff; box-shadow: 0 12px 25px #20293d1a; }
+        .action-menu-panel button { color: #9f2638; padding: .5rem .85rem; border-radius: .55rem; font-size: .8rem; font-weight: 750; }
+        .action-menu-panel button:hover { background: #fff1f2; }
+
+        .workspace { padding-block: 2rem 3.5rem; }
+        .workspace-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.45rem; }
+        .page-title { font-size: clamp(1.75rem, 4vw, 2.65rem); letter-spacing: -.065em; line-height: 1.12; font-weight: 800; }
+        .workspace-navigation { display: flex; gap: .25rem; padding: .25rem; border: 1px solid var(--line); border-radius: .8rem; background: #fff; }
+        .view-button { padding: .55rem .85rem; border-radius: .55rem; color: var(--muted); font-size: .8rem; font-weight: 750; white-space: nowrap; }
+        .view-button:hover { background: var(--paper); }
+        .view-button[aria-pressed="true"] { background: var(--lavender); color: #303f98; }
+
+        .overview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin-bottom: 1.35rem; }
+        .surface, .overview-card, .claim-card, .empty-panel { background: #fff; border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 2px 4px #20293d05; }
+        .overview-card { padding: 1.05rem 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+        .overview-card dt { color: var(--muted); font-size: .8rem; font-weight: 700; }
+        .overview-card dd { font-size: 2rem; font-weight: 800; line-height: 1.1; margin-top: .35rem; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+        .metric-icon { width: 2.6rem; height: 2.6rem; border-radius: .8rem; display: grid; place-items: center; flex: none; }
+        .metric-icon svg { width: 1.3rem; height: 1.3rem; }
+        .metric-all { color: #3e4eaa; background: #edf0ff; }
+        .metric-pending { color: #8a5318; background: #fff0dc; }
+        .metric-done { color: #24624b; background: #e7f5ee; }
+
+        .section-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -.035em; }
+        .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 15rem) auto; gap: .6rem; align-items: end; }
+        .field-label { display: block; margin-bottom: .35rem; font-size: .75rem; font-weight: 750; color: var(--muted); }
+        .field-control { display: block; width: 100%; min-height: 2.65rem; border: 1px solid #d3d9e3; border-radius: .65rem; background: #fff; padding: .5rem .75rem; font-size: .82rem; }
+        .link-action { min-height: 2.65rem; padding-inline: .5rem; color: var(--indigo); font-size: .78rem; font-weight: 800; }
+        .link-action:hover { text-decoration: underline; }
+        .status-tabs { display: flex; gap: .25rem; padding: .25rem; border-radius: .7rem; background: var(--paper); }
+        .status-button { min-height: 2.15rem; padding: .35rem .7rem; color: var(--muted); font-size: .78rem; font-weight: 750; border-radius: .5rem; }
+        .status-button[aria-pressed="true"] { color: #303f98; background: #fff; box-shadow: 0 1px 3px #20293d14; }
+        .status-count { margin-left: .25rem; font-size: .72rem; font-variant-numeric: tabular-nums; }
+
+        .claim-card { padding: clamp(.95rem, 2.5vw, 1.4rem); overflow-wrap: anywhere; }
+        .claim-card:hover { border-color: #bcc7dc; }
+        .claim-card .claim-item { max-width: 100%; flex-wrap: wrap; }
+        .claim-actions button { min-width: 2.45rem; min-height: 2.45rem; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-size: .75rem; font-weight: 800; }
+        .claim-actions svg { flex: none; }
+        .empty-panel { text-align: center; padding: 2.75rem 1rem; }
+        .dashboard-panel { padding: clamp(.95rem, 2vw, 1.35rem); min-width: 0; }
+        .chart-frame { position: relative; height: 14rem; }
+        .chart-frame.trend-frame { height: 12rem; }
+
+        .drawer { position: fixed; z-index: 50; inset: 0 0 0 auto; width: min(100%, 36rem); height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: #fff; box-shadow: -16px 0 48px #20293d26; transform: translateX(100%); transition: transform .22s ease; }
+        .drawer.is-open { transform: translateX(0); }
+        .drawer-heading, .drawer-footer { position: sticky; z-index: 1; background: #fff; padding: 1rem clamp(1rem, 4vw, 1.6rem); }
+        .drawer-heading { top: 0; border-bottom: 1px solid var(--line); }
+        .drawer-footer { bottom: 0; border-top: 1px solid var(--line); }
+        .drawer-body { padding: 1.25rem clamp(1rem, 4vw, 1.6rem); }
+        .drawer-section { margin: 0; padding: 0 0 1.25rem; min-width: 0; border: 0; }
+        .drawer-section + .drawer-section { border-top: 1px solid var(--line); padding-top: 1rem; }
+        .drawer-section h3 { margin-bottom: .8rem; color: var(--ink); font-size: .92rem; font-weight: 800; }
+        .drawer-section input:not([type="file"]), .drawer-section select, .drawer-section textarea { min-height: 2.625rem; }
+        .drawer-section select { min-width: 0; }
+        .drawer-close { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: .65rem; background: var(--paper); color: var(--ink); }
+        .drawer-close:hover { background: var(--lavender); }
+        #custom-confirm-modal { z-index: 60; }
+        #toast { z-index: 70; }
+
+        @media (max-width: 640px) {
+            .shell { width: calc(100% - 1.5rem); }
+            .masthead-row { min-height: 3.75rem; gap: .65rem; flex-wrap: wrap; }
+            .wordmark { padding-right: 0; border: 0; font-size: 1.45rem; }
+            .header-actions { gap: .35rem; }
+            .header-actions .primary-action { padding-inline: .65rem; }
+            .refresh-label { display: none; }
+            .brand-lockup .sync-status { display: none; }
+            .workspace { padding-top: 1.3rem; }
+            .workspace-heading { align-items: start; flex-direction: column; }
+            .workspace-navigation { width: 100%; }
+            .view-button { flex: 1; }
+            .overview-grid { gap: .45rem; }
+            .overview-card { padding: .65rem; min-height: 4.5rem; }
+            .overview-card dt { font-size: .67rem; }
+            .overview-card dd { font-size: 1.55rem; }
+            .metric-icon { display: none; }
+            .filters { grid-template-columns: minmax(0, 1fr) auto; }
+            .search-field { grid-column: 1 / -1; }
         }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
+        @media (prefers-reduced-motion: reduce) {
+            .drawer { transition: none; }
+            .animate-ping { animation: none !important; }
         }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-thumb { background: #b7c0cf; border-radius: 6px; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
-    <!-- Top Navigation -->
-    <header class="bg-[#E9FFAF] text-[#26334C] sticky top-0 z-40 shadow-md">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
-                <div class="bg-[#94A8E0] p-2 rounded-lg text-[#17233D] font-bold tracking-wider text-xl">ēvryday</div>
-                <div>
-                    <h1 class="text-lg font-bold leading-none">Warranty Tracker System</h1>
-                    <span id="sync-status" class="text-xs text-[#52617A] font-semibold tracking-wide uppercase flex items-center gap-1.5" role="status">
-                        <span id="sync-dot" class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-                        <span id="sync-label">Connecting to Apps Script...</span>
-                    </span>
-                </div>
+    <header class="masthead">
+        <div class="shell masthead-row">
+            <div class="brand-lockup">
+                <span class="wordmark">ēvryday</span>
+                <span id="sync-status" class="sync-status" role="status">
+                    <span id="sync-dot" class="inline-block w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                    <span id="sync-label">Connecting to Apps Script...</span>
+                </span>
             </div>
-            <div class="flex bg-white/60 rounded-lg p-1 gap-1">
-                <button onclick="switchView('list')" id="tab-list-btn" class="px-3 py-1.5 rounded-md text-xs font-bold transition bg-[#94A8E0] text-[#17233D]">Claims List</button>
-                <button onclick="switchView('dashboard')" id="tab-dashboard-btn" class="px-3 py-1.5 rounded-md text-xs font-bold transition text-[#26334C] hover:bg-white">Dashboard</button>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <button onclick="openFormDrawer()" id="open-form-btn" class="bg-[#94A8E0] hover:bg-[#8198D8] text-[#17233D] text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-semibold">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                    New Claim
+            <div class="header-actions">
+                <button type="button" onclick="loadClaimsFromSheet(true)" class="secondary-action" aria-label="Refresh claims">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6m2-11v5h-5"/></svg> <span class="refresh-label">Refresh</span>
                 </button>
-                <button onclick="loadClaimsFromSheet(true)" class="bg-white/60 hover:bg-white text-[#26334C] text-xs px-3 py-2 rounded-lg transition border border-[#BBC4D5] flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 12H18M4 4l5 5"/></svg>
-                    Refresh
+                <button type="button" onclick="openFormDrawer()" id="open-form-btn" class="primary-action">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New Claim
                 </button>
-                <button onclick="confirmClearAllData()" class="bg-red-50 hover:bg-red-100 text-red-800 text-xs px-3 py-2 rounded-lg transition border border-red-200 flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                    Reset All
-                </button>
+                <details class="action-menu">
+                    <summary class="icon-action" aria-label="More actions"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></summary>
+                    <div class="action-menu-panel">
+                        <button type="button" onclick="this.closest('details').open = false; confirmClearAllData()">Reset all claims</button>
+                    </div>
+                </details>
             </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 py-8">
-        <!-- Dashboard Statistics -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-slate-500 font-medium">Total Warranty Claims</p>
-                    <h3 class="text-3xl font-bold mt-1" id="stat-total">0</h3>
-                </div>
-                <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
-                </div>
-            </div>
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-slate-500 font-medium">Pending Pickup</p>
-                    <h3 class="text-3xl font-bold mt-1 text-amber-600" id="stat-pending">0</h3>
-                </div>
-                <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-            </div>
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-slate-500 font-medium">Completed (Done)</p>
-                    <h3 class="text-3xl font-bold mt-1 text-emerald-600" id="stat-done">0</h3>
-                </div>
-                <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-            </div>
+    <main class="shell workspace">
+        <div class="workspace-heading">
+            <h1 class="page-title">Warranty Tracker</h1>
+            <nav class="workspace-navigation" aria-label="Tracker views">
+                <button type="button" onclick="switchView('list')" id="tab-list-btn" class="view-button" aria-pressed="true" aria-controls="view-list">Claims List</button>
+                <button type="button" onclick="switchView('dashboard')" id="tab-dashboard-btn" class="view-button" aria-pressed="false" aria-controls="view-dashboard">Dashboard</button>
+            </nav>
         </div>
+
+        <dl class="overview-grid" aria-label="All-time claim totals">
+            <div class="overview-card">
+                <div><dt>Total Claims</dt><dd id="stat-total">0</dd></div>
+                <span class="metric-icon metric-all"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H6a2 2 0 00-2 2v11a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-2M8 5a2 2 0 012-2h4a2 2 0 012 2M8 5v2h8V5M8 12h8m-8 4h5"/></svg></span>
+            </div>
+            <div class="overview-card">
+                <div><dt>Pending</dt><dd id="stat-pending">0</dd></div>
+                <span class="metric-icon metric-pending"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+            </div>
+            <div class="overview-card">
+                <div><dt>Completed</dt><dd id="stat-done">0</dd></div>
+                <span class="metric-icon metric-done"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12l3 3 5-6m5 3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+            </div>
+        </dl>
 
         <!-- Backdrop for the slide-in form drawer -->
         <div id="form-drawer-backdrop" onclick="closeFormDrawer()" class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
-        <!-- Slide-in Form Drawer (hidden to the left until opened) -->
-        <div id="form-drawer" class="fixed top-0 left-0 h-full w-full max-w-md bg-white z-50 shadow-2xl -translate-x-full transition-transform duration-300 overflow-y-auto">
-            <div class="p-6">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-xl font-bold text-slate-900" id="form-title">Add New Claim</h2>
-                    <div class="flex items-center gap-3">
-                        <button id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs text-rose-500 hover:underline font-semibold">Cancel Edit</button>
-                        <button onclick="closeFormDrawer()" title="Close" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-500 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
-                    </div>
+        <div id="form-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="form-title" inert>
+            <div class="drawer-heading flex items-center justify-between gap-4">
+                <h2 class="section-title" id="form-title">Add New Claim</h2>
+                <div class="flex items-center gap-3">
+                    <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden link-action">Cancel Edit</button>
+                    <button type="button" id="close-form-btn" onclick="closeFormDrawer()" aria-label="Close claim form" class="drawer-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </div>
-                
-                <form id="warranty-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            </div>
+
+            <form id="warranty-form" onsubmit="handleFormSubmit(event)">
+                <div class="drawer-body">
                     <input type="hidden" id="edit-id">
 
+                    <section class="drawer-section space-y-4">
+                    <h3>Customer &amp; Order</h3>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1" for="cust-name">Customer Name <span class="text-red-500">*</span></label>
                         <input type="text" id="cust-name" required placeholder="" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
@@ -171,6 +255,9 @@
                         </div>
                     </div>
 
+                    </section>
+                    <section class="drawer-section space-y-4">
+                    <h3>Products &amp; Evidence</h3>
                     <!-- Dynamic Products & Defects Area -->
                     <div class="bg-slate-50/60 p-4 rounded-xl border border-slate-100 space-y-3">
                         <div class="flex justify-between items-center">
@@ -187,6 +274,30 @@
                         </div>
                     </div>
 
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1" for="issue-summary">
+                            Issue Summary <span class="text-slate-400 normal-case font-normal">(for Product Team — how did it happen?)</span>
+                        </label>
+                        <textarea id="issue-summary" rows="3" placeholder="Contoh: Customer cakap perfume leaking selepas guna 3 hari, bukan terus bila buka botol atau spray pertama..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm resize-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Photos &amp; Video <span class="text-slate-400 normal-case font-normal">(optional — maximum 1 video, 10 MB)</span></label>
+                        <button type="button" id="photo-dropzone" onclick="document.getElementById('photo-file-input').click()" class="w-full border-2 border-dashed border-slate-200 rounded-xl p-4 text-center cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/30 transition text-xs text-slate-400">
+                            <svg class="w-6 h-6 mx-auto mb-1 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            Choose photos or a video (MP4, MOV, WebM)
+                        </button>
+                        <button type="button" onclick="pasteFromClipboardBtn()" class="mt-2 w-full text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg py-2 transition flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                            Paste from Clipboard
+                        </button>
+                        <input type="file" id="photo-file-input" accept="image/*,video/mp4,video/quicktime,video/webm" multiple class="hidden" onchange="handlePhotoFileSelect(event)">
+                        <div id="photo-previews" class="flex flex-wrap gap-2 mt-2"></div>
+                    </div>
+
+                    </section>
+                    <section class="drawer-section space-y-4">
+                    <h3>Tracking &amp; Operations</h3>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1" for="tracking-return">Return Tracking</label>
@@ -213,66 +324,47 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1" for="issue-summary">
-                            Issue Summary <span class="text-slate-400 normal-case font-normal">(for Product Team — how did it happen?)</span>
-                        </label>
-                        <textarea id="issue-summary" rows="3" placeholder="Contoh: Customer cakap perfume leaking selepas guna 3 hari, bukan terus bila buka botol atau spray pertama..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm resize-none"></textarea>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Photos &amp; Video <span class="text-slate-400 normal-case font-normal">(optional — maximum 1 video, 10 MB)</span></label>
-                        <div id="photo-dropzone" onclick="document.getElementById('photo-file-input').click()" class="w-full border-2 border-dashed border-slate-200 rounded-xl p-4 text-center cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/30 transition text-xs text-slate-400">
-                            <svg class="w-6 h-6 mx-auto mb-1 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            Tap to upload photos or video (MP4, MOV, WebM)
-                        </div>
-                        <button type="button" onclick="pasteFromClipboardBtn()" class="mt-2 w-full text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg py-2 transition flex items-center justify-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-                            Paste from Clipboard
-                        </button>
-                        <input type="file" id="photo-file-input" accept="image/*,video/mp4,video/quicktime,video/webm" multiple class="hidden" onchange="handlePhotoFileSelect(event)">
-                        <div id="photo-previews" class="flex flex-wrap gap-2 mt-2"></div>
-                    </div>
-
-                    <button type="submit" id="submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-emerald-100 transition duration-150 flex justify-center items-center gap-2 text-sm mt-2">
+                    </section>
+                </div>
+                <div class="drawer-footer">
+                    <button type="submit" id="submit-btn" class="primary-action w-full">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
                         <span class="whitespace-nowrap">Save Claim</span>
                     </button>
-                </form>
-            </div>
+                </div>
+            </form>
         </div>
 
-        <!-- Small pull tab, visible at the left edge, to reopen the drawer -->
-        <button onclick="openFormDrawer()" id="drawer-pull-tab" title="Add New Claim" class="fixed left-0 top-1/2 -translate-y-1/2 z-30 bg-emerald-600 hover:bg-emerald-700 text-white w-6 h-16 rounded-r-lg shadow-md flex items-center justify-center transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        </button>
-
         <div class="space-y-6" id="view-list">
-            <!-- Filter and Search -->
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
-                <!-- Status Tabs: toggling a claim to Done moves it out of Pending into this tab -->
-                <div class="flex bg-slate-100 rounded-xl p-1 gap-1 w-full sm:w-fit">
-                    <button onclick="switchStatusTab('Pending')" id="status-tab-pending" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-bold transition bg-white text-amber-600 shadow-sm">
-                        Pending <span id="status-tab-pending-count" class="text-slate-400 font-semibold">(0)</span>
-                    </button>
-                    <button onclick="switchStatusTab('Done')" id="status-tab-done" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-700">
-                        Done <span id="status-tab-done-count" class="text-slate-400 font-semibold">(0)</span>
-                    </button>
-                </div>
-                <div class="flex flex-col md:flex-row gap-4 justify-between items-center">
-                    <div class="relative w-full md:w-72">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        </span>
-                        <input type="text" id="search-input" oninput="handleFilterAndSearch()" placeholder="Search name, phone, order, ID number..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
+            <section class="surface p-4 sm:p-5 space-y-4" aria-labelledby="claim-list-title">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h2 id="claim-list-title" class="section-title">Claim queue</h2>
+                        <p id="claim-result-count" class="text-xs text-slate-600 mt-1" role="status">0 claims shown</p>
                     </div>
-                    <div class="flex gap-2 w-full md:w-auto">
-                        <select id="filter-product" onchange="handleFilterAndSearch()" class="w-full md:w-auto px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
+                    <div class="status-tabs" role="group" aria-label="Claim status">
+                        <button type="button" onclick="switchStatusTab('Pending')" id="status-tab-pending" class="status-button" aria-pressed="true">
+                            Pending <span id="status-tab-pending-count" class="status-count">(0)</span>
+                        </button>
+                        <button type="button" onclick="switchStatusTab('Done')" id="status-tab-done" class="status-button" aria-pressed="false">
+                            Done <span id="status-tab-done-count" class="status-count">(0)</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="filters">
+                    <div class="search-field">
+                        <label class="field-label" for="search-input">Search claims</label>
+                        <input type="search" id="search-input" class="field-control" oninput="handleFilterAndSearch()" placeholder="Name, phone, order or batch number">
+                    </div>
+                    <div>
+                        <label class="field-label" for="filter-product">Product</label>
+                        <select id="filter-product" onchange="handleFilterAndSearch()" class="field-control">
                             <option value="">All Products</option>
                         </select>
                     </div>
+                    <button type="button" onclick="clearClaimFilters()" class="link-action">Clear filters</button>
                 </div>
-            </div>
+            </section>
 
                 <!-- Tracker List Card Container -->
                 <div class="space-y-4" id="claims-container">
@@ -281,20 +373,20 @@
                 </div>
 
                 <!-- Empty State -->
-                <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-100">
+                <div id="empty-state" class="hidden empty-panel">
                     <div class="w-16 h-16 bg-slate-50 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0V9a2 2 0 00-2-2H6a2 2 0 00-2 2v4.5m15 3.5v-2V9"/></svg>
                     </div>
-                    <h3 class="text-lg font-bold text-slate-800">No Claims Found</h3>
-                    <p class="text-sm text-slate-500 mt-1">Tap "New Claim" above to add your first warranty claim.</p>
+                    <h3 class="section-title">No claims to show</h3>
+                    <p id="empty-state-description" class="text-sm text-slate-600 mt-1"></p>
                 </div>
             </div>
 
             <!-- ===================== DASHBOARD VIEW ===================== -->
-            <div class="hidden space-y-6" id="view-dashboard">
+            <section class="hidden space-y-5" id="view-dashboard" aria-label="Warranty dashboard">
 
                 <!-- Date Range Filter -->
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div class="surface dashboard-panel flex flex-col md:flex-row gap-4 justify-between items-center">
                     <div class="flex flex-wrap gap-3 items-center w-full md:w-auto">
                         <div class="flex items-center gap-2">
                             <label class="text-xs font-semibold text-slate-500 uppercase" for="dash-date-from">From</label>
@@ -311,49 +403,49 @@
 
                 <!-- Dashboard Stat Cards -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="surface dashboard-panel">
                         <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Claims in Range</p>
                         <h3 class="text-2xl font-bold mt-1 text-slate-800" id="dash-stat-claims">0</h3>
                     </div>
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="surface dashboard-panel">
                         <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Units Reported</p>
                         <h3 class="text-2xl font-bold mt-1 text-slate-800" id="dash-stat-units">0</h3>
                     </div>
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="surface dashboard-panel">
                         <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Top Product</p>
-                        <h3 class="text-base font-bold mt-1 text-slate-800 truncate" id="dash-stat-top-product">—</h3>
+                        <h3 class="text-sm sm:text-base font-bold mt-1 text-slate-800 break-words" id="dash-stat-top-product">—</h3>
                     </div>
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="surface dashboard-panel">
                         <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Top Defect</p>
-                        <h3 class="text-base font-bold mt-1 text-slate-800 truncate" id="dash-stat-top-defect">—</h3>
+                        <h3 class="text-sm sm:text-base font-bold mt-1 text-slate-800 break-words" id="dash-stat-top-defect">—</h3>
                     </div>
                 </div>
 
                 <!-- Charts Row -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="surface dashboard-panel">
                         <h4 class="text-sm font-bold text-slate-700 mb-3">Claims by Product</h4>
-                        <canvas id="chart-by-product" height="220"></canvas>
+                        <div class="chart-frame"><canvas id="chart-by-product"></canvas></div>
                     </div>
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="surface dashboard-panel">
                         <h4 class="text-sm font-bold text-slate-700 mb-3">Claims by Defect Type</h4>
-                        <canvas id="chart-by-defect" height="220"></canvas>
+                        <div class="chart-frame"><canvas id="chart-by-defect"></canvas></div>
                     </div>
                 </div>
 
                 <!-- Trend Chart -->
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <div class="surface dashboard-panel">
                     <h4 class="text-sm font-bold text-slate-700 mb-3">Claims Over Time</h4>
-                    <canvas id="chart-trend" height="110"></canvas>
+                    <div class="chart-frame trend-frame"><canvas id="chart-trend"></canvas></div>
                 </div>
 
                 <!-- Product x Defect Matrix -->
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                <div class="surface dashboard-panel overflow-x-auto">
                     <h4 class="text-sm font-bold text-slate-700 mb-3">Product × Defect Breakdown</h4>
                     <table class="w-full text-sm" id="dash-matrix-table"></table>
                 </div>
 
-            </div>
+            </section>
     </main>
 
     <!-- Photo Lightbox -->
@@ -455,10 +547,8 @@
             document.getElementById('view-list').classList.toggle('hidden', view !== 'list');
             document.getElementById('view-dashboard').classList.toggle('hidden', view !== 'dashboard');
 
-            const activeCls = 'px-3 py-1.5 rounded-md text-xs font-bold transition bg-[#94A8E0] text-[#17233D]';
-            const inactiveCls = 'px-3 py-1.5 rounded-md text-xs font-bold transition text-[#26334C] hover:bg-white';
-            document.getElementById('tab-list-btn').className = view === 'list' ? activeCls : inactiveCls;
-            document.getElementById('tab-dashboard-btn').className = view === 'dashboard' ? activeCls : inactiveCls;
+            document.getElementById('tab-list-btn').setAttribute('aria-pressed', String(view === 'list'));
+            document.getElementById('tab-dashboard-btn').setAttribute('aria-pressed', String(view === 'dashboard'));
 
             if (view === 'dashboard') renderDashboard();
         }
@@ -519,8 +609,8 @@
             document.getElementById('dash-stat-top-product').innerText = topProduct ? `${topProduct[0]} (${topProduct[1]})` : '—';
             document.getElementById('dash-stat-top-defect').innerText = topDefect ? `${topDefect[0]} (${topDefect[1]})` : '—';
 
-            renderBarChart('chart-by-product', productCounts, '#059669');
-            renderBarChart('chart-by-defect', defectCounts, '#e11d48');
+            renderBarChart('chart-by-product', productCounts, '#596ac7');
+            renderBarChart('chart-by-defect', defectCounts, '#518578');
 
             // Trend: number of claims per report date within range
             const trendCounts = {};
@@ -544,7 +634,8 @@
                 options: {
                     plugins: { legend: { display: false } },
                     scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
-                    responsive: true
+                    responsive: true,
+                    maintainAspectRatio: false
                 }
             });
         }
@@ -560,18 +651,19 @@
                     datasets: [{
                         label: 'Claims',
                         data: counts,
-                        borderColor: '#059669',
-                        backgroundColor: 'rgba(5,150,105,0.12)',
+                        borderColor: '#596ac7',
+                        backgroundColor: 'rgba(89,106,199,0.12)',
                         fill: true,
                         tension: 0.3,
                         pointRadius: 3,
-                        pointBackgroundColor: '#059669'
+                        pointBackgroundColor: '#596ac7'
                     }]
                 },
                 options: {
                     plugins: { legend: { display: false } },
                     scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
-                    responsive: true
+                    responsive: true,
+                    maintainAspectRatio: false
                 }
             });
         }
@@ -1031,7 +1123,7 @@
 
             listToRender.forEach((claim) => {
                 const card = document.createElement('div');
-                card.className = "bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition duration-200 relative group overflow-hidden";
+                card.className = "claim-card relative overflow-hidden transition";
                 
                 // Color strip based on status
                 const borderStrip = claim.status === 'Done' ? 'bg-emerald-500' : 'bg-amber-500';
@@ -1041,7 +1133,7 @@
                 if (claim.items && claim.items.length > 0) {
                     claim.items.forEach(item => {
                         productItemsHTML += `
-                            <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-semibold">
+                            <div class="claim-item inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-semibold">
                                 <span class="text-slate-700">${item.product}</span>
                                 <span class="text-slate-300">|</span>
                                 <span class="text-rose-600 uppercase text-[10px] tracking-wider">${item.defect}</span>
@@ -1055,7 +1147,7 @@
                 } else if (claim.productName) {
                     // Backwards compatibility for old records
                     productItemsHTML += `
-                        <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-semibold">
+                        <div class="claim-item inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-semibold">
                             <span class="text-slate-700">${claim.productName}</span>
                         </div>
                     `;
@@ -1185,18 +1277,19 @@
                         </div>
                         
                         <!-- Actions panel -->
-                        <div class="flex md:flex-col lg:flex-row gap-2 w-full md:w-auto border-t md:border-t-0 pt-3 md:pt-0 justify-end items-center shrink-0">
+                        <div class="claim-actions flex flex-wrap gap-2 w-full md:w-auto border-t md:border-t-0 pt-3 md:pt-0 justify-end items-center shrink-0">
                             <!-- Toggle Status (Pending / Done) Button -->
                             <button onclick="toggleClaimStatus('${claim.id}')" class="p-2 ${claim.status === 'Done' ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-amber-50 text-amber-600 hover:bg-amber-100'} rounded-xl transition" title="Toggle Claim Status (Pending / Done)">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>${claim.status === 'Done' ? 'Reopen' : 'Mark done'}</span>
                             </button>
-                            <!-- AI Sparkle Reply Button -->
                             
                             <div class="flex gap-2">
                                 <button onclick="startEditClaim('${claim.id}')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition" title="Edit Claim">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    <span>Edit</span>
                                 </button>
-                                <button onclick="confirmDeleteClaim('${claim.id}')" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition" title="Delete Claim">
+                                <button aria-label="Delete claim" onclick="confirmDeleteClaim('${claim.id}')" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition" title="Delete Claim">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
                             </div>
@@ -1442,20 +1535,48 @@
             openFormDrawer();
         }
 
-        // Slide-in Form Drawer Controls
+        let formTrigger;
+
         function openFormDrawer() {
-            document.getElementById('form-drawer').classList.remove('-translate-x-full');
+            const drawer = document.getElementById('form-drawer');
+            if (!drawer.inert) return;
+            formTrigger = document.activeElement;
+            drawer.inert = false;
+            drawer.classList.add('is-open');
             document.getElementById('form-drawer-backdrop').classList.remove('opacity-0', 'pointer-events-none');
-            document.getElementById('drawer-pull-tab').classList.add('opacity-0', 'pointer-events-none');
             document.body.style.overflow = 'hidden';
+            document.getElementById('close-form-btn').focus();
         }
 
         function closeFormDrawer() {
-            document.getElementById('form-drawer').classList.add('-translate-x-full');
+            const drawer = document.getElementById('form-drawer');
+            if (drawer.inert) return;
+            drawer.classList.remove('is-open');
+            drawer.inert = true;
             document.getElementById('form-drawer-backdrop').classList.add('opacity-0', 'pointer-events-none');
-            document.getElementById('drawer-pull-tab').classList.remove('opacity-0', 'pointer-events-none');
             document.body.style.overflow = '';
+            (formTrigger?.isConnected ? formTrigger : document.getElementById('open-form-btn')).focus();
         }
+
+        document.getElementById('form-drawer').addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                closeFormDrawer();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const controls = Array.from(event.currentTarget.querySelectorAll(
+                'button, input:not([type="hidden"]), select, textarea'
+            )).filter(control => !control.disabled && control.getClientRects().length);
+            const first = controls[0];
+            const last = controls.at(-1);
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last?.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first?.focus();
+            }
+        });
 
         // Reset/Cancel Form Actions
         function resetForm() {
@@ -1586,12 +1707,8 @@
         function switchStatusTab(tab) {
             currentStatusTab = tab;
 
-            const baseCls = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-bold transition';
-            const activeCls = tab === 'Pending' ? `${baseCls} bg-white text-amber-600 shadow-sm` : `${baseCls} bg-white text-emerald-600 shadow-sm`;
-            const inactiveCls = `${baseCls} text-slate-500 hover:text-slate-700`;
-
-            document.getElementById('status-tab-pending').className = currentStatusTab === 'Pending' ? activeCls : inactiveCls;
-            document.getElementById('status-tab-done').className = currentStatusTab === 'Done' ? activeCls : inactiveCls;
+            document.getElementById('status-tab-pending').setAttribute('aria-pressed', String(tab === 'Pending'));
+            document.getElementById('status-tab-done').setAttribute('aria-pressed', String(tab === 'Done'));
 
             handleFilterAndSearch();
         }
@@ -1602,6 +1719,13 @@
             const doneCount = claims.filter(c => c.status === 'Done').length;
             document.getElementById('status-tab-pending-count').innerText = `(${pendingCount})`;
             document.getElementById('status-tab-done-count').innerText = `(${doneCount})`;
+        }
+
+        function clearClaimFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-product').value = '';
+            handleFilterAndSearch();
+            document.getElementById('search-input').focus();
         }
 
         function handleFilterAndSearch() {
@@ -1645,6 +1769,11 @@
                 return matchesSearch && matchesProduct && matchesStatus;
             });
 
+            document.getElementById('claim-result-count').textContent =
+                `${filtered.length} ${filtered.length === 1 ? 'claim' : 'claims'} shown`;
+            document.getElementById('empty-state-description').textContent = searchQuery || filterProduct
+                ? 'Try a different search or clear the filters.'
+                : `There are no ${currentStatusTab === 'Done' ? 'completed' : 'pending'} claims.`;
             renderClaims(filtered);
             updateStatusTabCounts();
         }
