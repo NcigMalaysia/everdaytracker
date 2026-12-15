@@ -269,30 +269,6 @@
                     <div class="flex gap-2 w-full md:w-auto">
                         <select id="filter-product" onchange="handleFilterAndSearch()" class="w-full md:w-auto px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
                             <option value="">All Products</option>
-                            <option value="Qismet">Qismet</option>
-                            <option value="Destino Oscura">Destino Oscura</option>
-                            <option value="Zarya">Zarya</option>
-                            <option value="Prima Facie">Prima Facie</option>
-                            <option value="Carte Blanche">Carte Blanche</option>
-                            <option value="Bhava">Bhava</option>
-                            <option value="NBDY 2-WAY PHONE SLING">NBDY 2-WAY PHONE SLING</option>
-                            <option value="NBDY 2-en-1 UMBRELLA &amp; TOTE">NBDY 2-en-1 UMBRELLA &amp; TOTE</option>
-                            <option value="NBDY THE ESSENTIAL BAG">NBDY THE ESSENTIAL BAG</option>
-                            <option value="NBDY DAILY FACE TOWEL">NBDY DAILY FACE TOWEL</option>
-                            <option value="NBDY ESSENTIALS POUCH">NBDY ESSENTIALS POUCH</option>
-                            <option value="Altier ego">Altier ego</option>
-                            <option value="Atlas dore">Atlas dore</option>
-                            <option value="Amore fati">Amore fati</option>
-                            <option value="Dahlea regia">Dahlea regia</option>
-                            <option value="The case">The case</option>
-                            <option value="The pick">The pick</option>
-                            <option value="The puffer beg">The puffer beg</option>
-                            <option value="The bottle">The bottle</option>
-                            <option value="Travel set">Travel set</option>
-                            <option value="Refillz">Refillz</option>
-                            <option value="The stick">The stick</option>
-                            <option value="VOL 1 NBDY BLOCK ANTHOLOGY (5+1) SET">VOL 1 NBDY BLOCK ANTHOLOGY (5+1) SET</option>
-                            <option value="Vol 2 NBDY BLOCK Symphony Master Collection">Vol 2 NBDY BLOCK Symphony Master Collection</option>
                         </select>
                     </div>
                 </div>
@@ -441,30 +417,21 @@
 
         // Supported Products list
         const productList = [
-            "Qismet",
-            "Destino Oscura",
-            "Zarya",
-            "Prima Facie",
-            "Carte Blanche",
-            "Bhava",
-            "NBDY 2-WAY PHONE SLING",
-            "NBDY 2-en-1 UMBRELLA & TOTE",
-            "NBDY THE ESSENTIAL BAG",
-            "NBDY DAILY FACE TOWEL",
-            "NBDY ESSENTIALS POUCH",
-            "Altier ego",
-            "Atlas dore",
-            "Amore fati",
-            "Dahlea regia",
-            "The case",
-            "The pick",
-            "The puffer beg",
-            "The bottle",
-            "Travel set",
-            "Refillz",
-            "The stick",
-            "VOL 1 NBDY BLOCK ANTHOLOGY (5+1) SET",
-            "Vol 2 NBDY BLOCK Symphony Master Collection"
+            "CITRUS FOREST",
+            "TRUE NORTH",
+            "EMBER FALL",
+            "VANILLA THRILLA",
+            "INDIGO WOOD",
+            "VANILLA JAVA",
+            "HONEY RIOT",
+            "LAST KISS",
+            "SECRET ROSE",
+            "BLISS MODE",
+            "SWEET EMOTION",
+            "CHERRY BLING",
+            "FRESH PEAR",
+            "VERY CHERRY",
+            "PILLOW CANDY"
         ];
         
         // Supported Defects list
@@ -662,10 +629,10 @@
             const cached = localStorage.getItem('nbdy_warranty_claims_cache');
             if (cached) {
                 try { claims = JSON.parse(cached); } catch (e) { claims = []; }
-                handleFilterAndSearch();
                 updateStatistics();
             }
             resetForm();
+            handleFilterAndSearch();
             loadClaimsFromSheet();
 
             // Keep everyone's screen in sync automatically
@@ -1011,6 +978,10 @@
                     <input type="text" value="${selectedBatchNumber}" class="row-batch-number w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:ring-1 focus:ring-emerald-500" placeholder="Masukkan batch number perfume" maxlength="100">
                 </div>
             `;
+
+            if (selectedProduct && !productList.includes(selectedProduct)) {
+                rowDiv.querySelector('.row-product').add(new Option(selectedProduct, selectedProduct, true, true));
+            }
 
             container.appendChild(rowDiv);
             updateRowRemoveButtons();
@@ -1635,7 +1606,16 @@
 
         function handleFilterAndSearch() {
             const searchQuery = document.getElementById('search-input').value.toLowerCase();
-            const filterProduct = document.getElementById('filter-product').value;
+            const productFilter = document.getElementById('filter-product');
+            const previousFilter = productFilter.value;
+            const savedProducts = claims.flatMap(claim => claim.items?.length
+                ? claim.items.map(item => item.product)
+                : [claim.productName]).filter(Boolean);
+            const filterOptions = [...new Set([...productList, ...savedProducts])];
+            productFilter.replaceChildren(new Option('All Products', ''),
+                ...filterOptions.map(product => new Option(product, product)));
+            productFilter.value = filterOptions.includes(previousFilter) ? previousFilter : '';
+            const filterProduct = productFilter.value;
 
             const filtered = claims.filter(claim => {
                 // Match search criteria — name, phone, order number, and both tracking/ID numbers
