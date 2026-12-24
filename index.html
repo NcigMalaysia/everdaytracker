@@ -16,43 +16,11 @@
 <p>Choose your workspace.</p>
 <div class="views" aria-label="Workspaces">
 <a href="https://script.google.com/macros/s/AKfycbysNmWSPk6gNUn6IqImHF_9HxizjdOWLfrJFAbmoGUWo5jVnQzJTCqf8_8deyCBrhb5Vg/exec?view=cx" class="workspace"><strong>CX Tracker</strong><span>Submit warranty claims.</span></a>
-<button type="button" class="workspace" data-view="operations" aria-pressed="false"><strong>Operations</strong><span>Manage pending replacements and postage.</span></button>
+<a href="https://script.google.com/macros/s/AKfycbysNmWSPk6gNUn6IqImHF_9HxizjdOWLfrJFAbmoGUWo5jVnQzJTCqf8_8deyCBrhb5Vg/exec?view=operations" class="workspace"><strong>Operations</strong><span>Manage pending replacements and postage.</span></a>
 </div>
-<form id="access" hidden autocomplete="off">
-<label for="key" id="key-label">Operations access key</label>
-<input id="key" type="password" placeholder="Paste your private access key" required spellcheck="false" autocapitalize="off" autocomplete="off">
-<p class="help">Use the access key supplied privately by your team lead. No Google sign-in required.</p>
-<p id="error" role="alert"></p>
-<button type="submit" id="open">Open workspace</button>
-</form>
-<noscript><p class="help">Enable JavaScript to access your workspace.</p></noscript>
 </main>
 <script>
-(()=>{
-  const base='https://script.google.com/macros/s/AKfycbysNmWSPk6gNUn6IqImHF_9HxizjdOWLfrJFAbmoGUWo5jVnQzJTCqf8_8deyCBrhb5Vg/exec';
-  function go(view,key){
-    if(!/^(cx|operations)$/.test(view)||!(/^[a-f0-9]{64}$/i.test(key)))return false;
-    location.replace(base+'?view='+view+'&key='+key.toLowerCase());
-    return true;
-  }
-  const entry=/^#view=(cx|operations)&key=([a-f0-9]{64})$/i.exec(location.hash);
-  if(entry&&go(entry[1].toLowerCase(),entry[2]))return;
-  const buttons=[...document.querySelectorAll('[data-view]')];
-  const form=document.getElementById('access'), input=document.getElementById('key'), error=document.getElementById('error');
-  let view='';
-  for(const btn of buttons)btn.addEventListener('click',()=>{
-    view=btn.dataset.view;
-    for(const b of buttons)b.setAttribute('aria-pressed',String(b===btn));
-    document.getElementById('key-label').textContent='Operations access key';
-    error.textContent='';input.value='';form.hidden=false;input.focus();
-  });
-  form.addEventListener('submit',e=>{
-    e.preventDefault();
-    const key=input.value.trim();
-    if(!go(view,key)){error.textContent='Paste the complete workspace access key (64 characters).';input.focus();}
-    else input.value='';
-  });
-})();
+(()=>{const entry=/^#view=(cx|operations)(?:&.*)?$/i.exec(location.hash);if(entry)location.replace('https://script.google.com/macros/s/AKfycbysNmWSPk6gNUn6IqImHF_9HxizjdOWLfrJFAbmoGUWo5jVnQzJTCqf8_8deyCBrhb5Vg/exec?view='+entry[1].toLowerCase());})();
 </script>
 </body>
 </html>
